@@ -38,11 +38,11 @@ graph TD
 
 Để bảo mật thông tin nhạy cảm (như **API Key** của Obsidian), bạn cần hiểu rõ nơi lưu trữ cấu hình trên máy macOS:
 
-| Cấp độ cấu hình | Đường dẫn file (macOS) | Phạm vi áp dụng | Đánh giá mức độ Bảo mật |
-| :--- | :--- | :--- | :--- |
-| **Cấp 1: Hệ thống/Lõi (Core Global)** | `~/.gemini/config/mcp_config.json` | Tất cả mọi nơi chạy Gemini (Antigravity IDE, CLI, v.v.) | 🟢 **Cao nhất (Khuyến nghị)**: Nằm hoàn toàn ngoài workspace dự án, không bao giờ bị vô tình commit lên Git. |
-| **Cấp 2: IDE Client (Cục bộ)** | `~/.gemini/antigravity-ide/mcp_config.json` | Chỉ áp dụng bên trong giao diện Antigravity IDE | 🟢 **Cao**: Nằm ngoài workspace dự án, an toàn trước Git. |
-| **Cấp 3: Dự án (Project Local)** | `.mcp.json` tại root thư mục dự án | Chỉ áp dụng khi mở workspace hiện tại | 🔴 **Rủi ro rò rỉ**: Dễ bị commit nhầm lên Git repository (public hoặc private) dẫn đến lộ API Key. |
+| Cấp độ cấu hình | Đường dẫn lưu trữ chính xác | Phạm vi tác động | Độ ưu tiên | Khuyên dùng cho & Đánh giá bảo mật |
+| :--- | :--- | :--- | :--- | :--- |
+| **Cấp Dự án (Project)** | `<project-root>/.mcp.json` | Chỉ áp dụng khi mở dự án hiện tại. | 1 (Cao nhất) | Các công cụ gắn liền với codebase của dự án. <br/>🔴 **Rủi ro bảo mật**: Dễ bị commit nhầm lên Git, lộ API Key Obsidian. |
+| **Cấp Hệ thống hợp nhất** | `~/.gemini/config/mcp_config.json` | Toàn bộ các công cụ thuộc hệ sinh thái Gemini/Antigravity trên máy (IDE + CLI). | 2 (Trung bình) | Các công cụ toàn cục cá nhân hoặc chứa API Key bảo mật. <br/>🟢 **Khuyến nghị cao nhất** cho Obsidian. |
+| **Cấp CLI Độc lập** | `~/.gemini/antigravity-cli/mcp_config.json` | Chỉ áp dụng riêng khi gọi các tiến trình chạy từ Terminal qua Antigravity CLI. | 3 (Thấp nhất) | Các plugin tự động hóa terminal hoặc môi trường dòng lệnh biệt lập. |
 
 > [!IMPORTANT]
 > **Quy tắc bảo mật cốt lõi**:
@@ -88,7 +88,7 @@ Trước khi tiến hành, đảm bảo hệ thống của bạn đã được c
 
 ### 🖥️ Cho Antigravity IDE (Cấu hình cấp Hệ thống / Lõi)
 
-Mở hoặc tạo file cấu hình lõi tại đường dẫn `~/.gemini/config/mcp_config.json` trên máy của bạn và thêm cấu hình server `obsidian` như dưới đây. 
+Đây là phương án khuyên dùng để bảo mật thông tin API Key. Mở hoặc tạo file cấu hình global của IDE tại đường dẫn `~/.gemini/config/mcp_config.json` (đây là file tự động hiển thị khi bạn mở giao diện Settings của IDE) và thêm cấu hình server `obsidian`:
 
 > [!TIP]
 > Do plugin Local REST API của Obsidian mặc định sử dụng chứng chỉ HTTPS tự ký (Self-signed SSL), bạn cần thêm biến môi trường `"NODE_TLS_REJECT_UNAUTHORIZED": "0"` vào cấu hình để Node.js bỏ qua kiểm tra SSL hợp lệ và tránh lỗi bắt tay kết nối.
@@ -137,11 +137,13 @@ Mở hoặc tạo file cấu hình lõi tại đường dẫn `~/.gemini/config/
 
 ---
 
-## 5. Pha 3: Khởi động lại & Kiểm tra kết nối
+## 5. Pha 3: Tải lại cấu hình (Reload) & Kiểm tra kết nối
 
-1. **Khởi chạy Obsidian**: Đảm bảo Obsidian đang mở vault tài liệu của bạn.
-2. **Khởi động lại Agent**: Tắt và mở lại Antigravity IDE hoặc khởi động lại phiên làm việc Claude CLI mới.
-3. **Thử nghiệm**: Bạn có thể kiểm tra xem Agent đã nhận diện các tool của Obsidian chưa bằng cách yêu cầu trong chat:
+1. **Khởi chạy Obsidian**: Đảm bảo ứng dụng Obsidian đang mở vault tài liệu của bạn và plugin Local REST API đang hoạt động.
+2. **Tải lại cấu hình (Reload) để áp dụng thay đổi**:
+   * **Với Claude CLI:** Gõ lệnh `/exit` (hoặc nhấn `Ctrl + C`) để thoát phiên CLI hiện tại trong Terminal, sau đó chạy lại lệnh `claude`.
+   * **Với Antigravity IDE:** Thực hiện reload window của IDE (hoặc khởi động lại ứng dụng) để nạp lại file cấu hình global từ bộ nhớ.
+3. **Thử nghiệm**: Bạn có thể kiểm tra xem Agent đã nhận diện các công cụ của Obsidian chưa bằng cách yêu cầu trong chat:
    - *"Tìm kiếm các ghi chú liên quan đến quy trình SDD"*
    - *"Đọc nội dung của file docs/obsidian_mcp_setup_guide.md"*
 
@@ -155,7 +157,7 @@ Mở hoặc tạo file cấu hình lõi tại đường dẫn `~/.gemini/config/
   - Hoặc bạn có thể tắt HTTPS trong phần cài đặt của Local REST API plugin trong Obsidian (chuyển sang HTTP) và đổi giao thức từ `https://127.0.0.1:27124` thành `http://127.0.0.1:27124` trong cấu hình JSON.
 - **Lỗi: Claude CLI tự động tắt kết nối (`"disabled": true` hoặc server không chạy)**:
   - **Nguyên nhân**: Khác với Antigravity IDE (luôn nạp cấu hình mới từ file config mỗi khi khởi chạy), Claude CLI có cơ chế quản lý trạng thái (state management). Nếu ở lần chạy đầu tiên bạn từ chối cấp quyền (chọn "No" khi prompt hỏi), hoặc kết nối tới Obsidian bị lỗi (do quên mở app Obsidian), Claude CLI sẽ tự động ghi thêm `"disabled": true` vào cấu hình của server `obsidian` trong file `~/.claude/settings.json` để tránh hỏi đi hỏi lại.
-  - **Giải pháp**: Mở file [~/.claude/settings.json](file:///Users/vanhungphan/.claude/settings.json), tìm đến server `obsidian` và xóa dòng `"disabled": true` (hoặc sửa thành `"disabled": false`), sau đó khởi động lại phiên làm việc Claude CLI:
+  - **Giải pháp**: Mở file cấu hình [~/.claude/settings.json](~/.claude/settings.json) của Claude Code, tìm đến server `obsidian` và xóa dòng `"disabled": true` (hoặc sửa thành `"disabled": false`), sau đó khởi động lại phiên làm việc Claude CLI:
     ```json
     "obsidian": {
       "command": "npx",
